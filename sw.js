@@ -1,5 +1,5 @@
 // Dešifrovací service worker.
-const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"HcErplmMs3rAP9W35dDrGy8IctoUZxjRuJ6+yRfV","v":"my0pfrpi"};
+const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"djaHh9nX02XNViMSIn4EobYoYXPYKZ99gkNlHC5q","v":"my0pjr8q"};
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   svg: 'image/svg+xml', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', wasm: 'application/wasm',
   woff2: 'font/woff2', xml: 'application/xml', txt: 'text/plain; charset=utf-8' };

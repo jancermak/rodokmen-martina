@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rodokmen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1b040b">
 <meta name="robots" content="noindex, nofollow">
 <title>Rodokmen – dárek pro Martinu</title>
 <style>
@@ -28,7 +33,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #f6dde3;outline-offse
 <p id="msg" role="status"></p>
 </main>
 <script>
-const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"HcErplmMs3rAP9W35dDrGy8IctoUZxjRuJ6+yRfV","v":"my0pfrpi"};
+const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"djaHh9nX02XNViMSIn4EobYoYXPYKZ99gkNlHC5q","v":"my0pjr8q"};
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder();
 const bytes = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
