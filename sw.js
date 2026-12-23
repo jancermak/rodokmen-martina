@@ -1,5 +1,5 @@
 // Dešifrovací service worker.
-const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"8+wy3uZmvgW6O/bfwrHeLIxDcbOmxKq+93TBIcVm","v":"my0k64nx"};
+const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"NNlDQy21loaeduZLd8EnAqjc8KujcT1n94Tc1/Y9","v":"my0kbyih"};
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   svg: 'image/svg+xml', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', wasm: 'application/wasm',
   woff2: 'font/woff2', xml: 'application/xml', txt: 'text/plain; charset=utf-8' };
@@ -14,8 +14,8 @@ const getKey = () => new Promise((res) => {
   o.onupgradeneeded = () => o.result.createObjectStore('k');
   o.onerror = () => res(null);
   o.onsuccess = () => {
-    const g = o.result.transaction('k').objectStore('k').get(CFG.salt);
-    g.onsuccess = () => res(g.result || null);
+    const g = o.result.transaction('k').objectStore('k').get(CFG.salt + ':2');
+    g.onsuccess = () => res(g.result ? crypto.subtle.importKey('raw', g.result, 'AES-GCM', false, ['decrypt']) : null);
     g.onerror = () => res(null);
   };
 });
