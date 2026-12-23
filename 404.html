@@ -66,7 +66,7 @@ $('f').addEventListener('submit', async (e) => {
     await activate();
     sessionStorage.removeItem('n');
     location.reload();
-  } catch (err) { $('msg').textContent = 'Nepodařilo se otevřít: ' + err.message; }
+  } catch (err) { $('msg').textContent = /service ?worker/i.test(err.message) ? 'V tomhle okně web otevřít nejde. Otevři adresu v Safari nebo Chrome (ne uvnitř jiné aplikace a ne v anonymním okně).' : 'Nepodařilo se otevřít: ' + err.message; }
 });
 // Už jednou přihlášený (např. po tvrdém obnovení stránky): jen znovu zapnout service worker.
 (async () => {
