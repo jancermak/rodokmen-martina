@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rodokmen – dárek pro Martinu</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#faf7f0;color:#33271c;font:17px/1.5 system-ui,sans-serif}
+main{width:100%;max-width:380px;background:#fff;border:1px solid #e6ddcd;border-top:4px solid #e0a040;border-radius:12px;padding:28px}
+h1{font:600 26px/1.2 Georgia,serif;margin:0 0 8px}
+input,button{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:8px;border:1px solid #cbbfa8}
+button{margin-top:10px;background:#3d2f21;color:#fff;border-color:#3d2f21;cursor:pointer}
+#msg{min-height:1.5em;margin:10px 0 0;color:#a23b2a}
+</style>
+</head>
+<body>
+<main>
+<h1>Rodokmen</h1>
+<p>Dárek pro Martinu. Zadej heslo.</p>
+<form id="f">
+<input id="p" type="password" autocomplete="current-password" autocapitalize="none" aria-label="Heslo" placeholder="Heslo" required>
+<button>Otevřít</button>
+</form>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"dIkGdvtxrWTZDeAwUd8hTHLZKrQUmxXtDHUa7aDu","v":"my0cfqkf"};
+const $ = (id) => document.getElementById(id);
+const enc = new TextEncoder();
+const bytes = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+const store = (key) => new Promise((res, rej) => {
+  const o = indexedDB.open('rodokmen', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('k');
+  o.onerror = () => rej(o.error);
+  o.onsuccess = () => {
+    const t = o.result.transaction('k', 'readwrite');
+    if (key) t.objectStore('k').put(key, CFG.salt); else t.objectStore('k').delete(CFG.salt);
+    t.oncomplete = res; t.onerror = () => rej(t.error);
+  };
+});
+async function activate() {
+  await navigator.serviceWorker.register(CFG.base + 'sw.js', { scope: CFG.base, updateViaCache: 'none' });
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller)
+    await new Promise((r) => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); setTimeout(r, 3000); });
+}
+function reload() {   // pojistka proti smyčce
+  const n = +sessionStorage.getItem('n') || 0;
+  if (n > 2) { sessionStorage.removeItem('n'); $('msg').textContent = 'Nepodařilo se otevřít. Zavři panel a zkus to znovu.'; return; }
+  sessionStorage.setItem('n', n + 1);
+  location.reload();
+}
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!('serviceWorker' in navigator) || !crypto.subtle) { $('msg').textContent = 'Tenhle prohlížeč to neumí. Otevři stránku v Safari nebo Chrome, ne v anonymním okně.'; return; }
+  $('msg').textContent = 'Otevírám…';
+  try {
+    const base = await crypto.subtle.importKey('raw', enc.encode($('p').value.trim().toLowerCase()), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(CFG.salt), iterations: CFG.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const c = Uint8Array.from(atob(CFG.check), (x) => x.charCodeAt(0));
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: c.slice(0, 12) }, key, c.slice(12)); }
+    catch { $('msg').textContent = 'Špatné heslo.'; return; }
+    await store(key);
+    await activate();
+    sessionStorage.removeItem('n');
+    location.reload();
+  } catch (err) { $('msg').textContent = 'Nepodařilo se otevřít: ' + err.message; }
+});
+// Už jednou přihlášený (např. po tvrdém obnovení stránky): jen znovu zapnout service worker.
+(async () => {
+  if (!('serviceWorker' in navigator)) return;
+  const o = indexedDB.open('rodokmen', 1);
+  o.onupgradeneeded = () => o.result.createObjectStore('k');
+  o.onsuccess = () => {
+    const g = o.result.transaction('k').objectStore('k').get(CFG.salt);
+    g.onsuccess = async () => { if (g.result) { await activate(); reload(); } };
+  };
+})();
+</script>
+</body>
+</html>
