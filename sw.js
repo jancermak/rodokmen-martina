@@ -1,5 +1,5 @@
 // Dešifrovací service worker.
-const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"Gz45YwnwxdyU2Grgiolhy3M1rZ4o3VbnBVplUQOb","v":"my0d7uys"};
+const CFG = {"base":"/rodokmen-martina/","salt":"e3dba31be1dca64053f7e1d3de9989da","iter":600000,"check":"6KesTFOtjPO6xUNXSQDDZywDxvdgYNpwWmr4amzj","v":"my0djob4"};
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
   svg: 'image/svg+xml', json: 'application/json', jpg: 'image/jpeg', png: 'image/png', wasm: 'application/wasm',
   woff2: 'font/woff2', xml: 'application/xml', txt: 'text/plain; charset=utf-8' };
@@ -51,6 +51,6 @@ self.addEventListener('fetch', (e) => {
   if (/^\/(img|zdroje)\//.test(url.pathname)) url.pathname = CFG.base + url.pathname.slice(1);
   if (!url.pathname.startsWith(CFG.base)) return;
   const rest = url.pathname.slice(CFG.base.length);
-  if (rest === 'sw.js' || rest.startsWith('d/')) return;
+  if (rest === 'sw.js' || rest.startsWith('inter') || rest.startsWith('d/')) return;
   e.respondWith(handle(e.request, url));
 });
